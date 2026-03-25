@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedFind — Local Medical Care Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ee;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e2ddd6;
+    --text: #1a1714;
+    --text-2: #6b6560;
+    --text-3: #9e9892;
+    --accent: #c84b2e;
+    --accent-soft: #f9ece8;
+    --accent2: #2e6ec8;
+    --accent2-soft: #e8f0f9;
+    --green: #2a7a4b;
+    --green-soft: #e8f5ee;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-sub {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-3);
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  /* Chat area */
+  .chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 16px 0;
+    gap: 0;
+  }
+
+  .messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 24px;
+    min-height: 0;
+  }
+
+  /* Message bubbles */
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin-top: 2px;
+  }
+
+  .avatar.bot { background: var(--accent); color: white; font-size: 14px; }
+  .avatar.user { background: var(--accent2); color: white; font-size: 14px; }
+
+  .bubble {
+    max-width: 85%;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    font-size: 14.5px;
+    line-height: 1.65;
+    box-shadow: var(--shadow);
+  }
+
+  .msg.bot .bubble {
+    background: var(--surface);
+    border-bottom-left-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .msg.user .bubble {
+    background: var(--accent2);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Clinic cards in messages */
+  .clinic-cards { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+
+  .clinic-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: box-shadow 0.2s;
+  }
+
+  .clinic-card:hover { box-shadow: var(--shadow); }
+
+  .clinic-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .clinic-type {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .clinic-info { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; }
+
+  .clinic-info-item {
+    font-size: 13px;
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .clinic-info-item svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  .rating-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .clinic-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .btn-sm {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+  }
+
+  .btn-call { background: var(--green-soft); color: var(--green); }
+  .btn-call:hover { background: var(--green); color: white; }
+  .btn-web { background: var(--accent2-soft); color: var(--accent2); }
+  .btn-web:hover { background: var(--accent2); color: white; }
+  .btn-book { background: var(--accent-soft); color: var(--accent); }
+  .btn-book:hover { background: var(--accent); color: white; }
+
+  /* Hours display */
+  .hours-text { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+
+  /* Quick chips */
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Typing indicator */
+  .typing-dots { display: flex; gap: 5px; padding: 4px 0; }
+  .typing-dots span {
+    width: 8px; height: 8px;
+    background: var(--text-3);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* Input area */
+  .input-area {
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(to top, var(--bg) 80%, transparent);
+    padding: 16px 0 24px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 8px 8px 20px;
+    box-shadow: var(--shadow-lg);
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within { border-color: var(--accent2); }
+
+  #user-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    background: transparent;
+    color: var(--text);
+  }
+
+  #user-input::placeholder { color: var(--text-3); }
+
+  #send-btn {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  #send-btn:hover { background: #a83822; transform: scale(1.05); }
+  #send-btn:disabled { background: var(--border); cursor: default; transform: none; }
+  #send-btn svg { width: 18px; height: 18px; fill: white; }
+
+  /* Disclaimer */
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-3);
+    padding: 8px 0 4px;
+    line-height: 1.5;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .bubble { max-width: 95%; }
+    .header-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+  </div>
+  <div>
+    <div class="logo-text">Med<span>Find</span></div>
+  </div>
+  <div class="header-sub">NY Medical Care Finder<br>4,297 clinics · 246 ZIP codes</div>
+</header>
+
+<div class="chat-container">
+  <div class="messages" id="messages"></div>
+  <div class="input-area">
+    <div class="input-row">
+      <input type="text" id="user-input" placeholder="Type a ZIP code or describe what you need..." autocomplete="off" />
+      <button id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="disclaimer">⚕️ MedFind provides directory information only. Always consult a licensed healthcare professional for medical advice.</div>
+  </div>
+</div>
+
+<script src="clinics_db.js"></script>
+<script>
+// ── State ──────────────────────────────────────────────────
+const conversation = [];
+let isLoading = false;
+let currentZip = null;
+
+// ── DOM helpers ────────────────────────────────────────────
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+
+function scrollBottom() {
+  setTimeout(() => messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' }), 50);
+}
+
+function addMessage(role, html, isHTML = false) {
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role}`;
+  avatar.textContent = role === 'bot' ? '⚕' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (isHTML) bubble.innerHTML = html;
+  else bubble.textContent = html;
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  messagesEl.appendChild(msg);
+  scrollBottom();
+  return bubble;
+}
+
+function showTyping() {
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+  msg.id = 'typing-indicator';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar bot';
+  avatar.textContent = '⚕';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  messagesEl.appendChild(msg);
+  scrollBottom();
+}
+
+function hideTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+// ── Data helpers ───────────────────────────────────────────
+function getClinicsForZip(zip) {
+  return (typeof CLINICS_DB !== 'undefined' && CLINICS_DB[zip]) ? CLINICS_DB[zip] : null;
+}
+
+function formatHours(hoursStr) {
+  if (!hoursStr || hoursStr === 'nan') return '';
+  const days = hoursStr.split('|').map(p => {
+    const parts = p.split(',');
+    return `${parts[0]}: ${parts.slice(1).join('–')}`;
+  });
+  return days.slice(0, 3).join(' · ') + (days.length > 3 ? ' …' : '');
+}
+
+function renderClinicCard(c) {
+  const rating = c.r ? `<span class="rating-badge">⭐ ${c.r} <span style="font-weight:400;color:#555">(${c.rv})</span></span>` : '';
+  const types = c.s ? c.s.split(',').slice(0, 2).map(t => t.trim()).join(', ') : 'Medical Provider';
+  const hours = formatHours(c.h);
+
+  const btnCall = c.p && c.p !== 'nan' ? `<a class="btn-sm btn-call" href="tel:${c.p}">📞 ${c.p}</a>` : '';
+  const btnWeb = c.w && c.w !== 'nan' ? `<a class="btn-sm btn-web" href="${c.w}" target="_blank" rel="noopener">🌐 Website</a>` : '';
+  const btnBook = c.b && c.b !== 'nan' ? `<a class="btn-sm btn-book" href="${c.b}" target="_blank" rel="noopener">📅 Book</a>` : '';
+
+  return `
+    <div class="clinic-card">
+      <div class="clinic-name">${escHtml(c.n)}</div>
+      <div class="clinic-type">${escHtml(types)}</div>
+      <div class="clinic-info">
+        <span class="clinic-info-item">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg>
+          ${escHtml(c.a)}
+        </span>
+        ${rating}
+      </div>
+      ${hours ? `<div class="hours-text">🕐 ${escHtml(hours)}</div>` : ''}
+      <div class="clinic-actions">${btnCall}${btnWeb}${btnBook}</div>
+    </div>`;
+}
+
+function escHtml(s) {
+  if (!s || s === 'nan') return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── AI via Anthropic API ───────────────────────────────────
+async function callClaude(userMsg, clinicContext) {
+  const systemPrompt = `You are MedFind, a warm and helpful medical care assistant for New York. 
+You help users find local doctors, clinics, and medical resources based on their ZIP code.
+
+Your tone is caring, clear, and reassuring — never robotic. You:
+- Help users identify what kind of care they need
+- Present clinic information conversationally
+- Ask clarifying questions when helpful
+- Remind users this is a directory service, not medical advice
+- Suggest calling 911 or going to an ER for emergencies
+
+${clinicContext ? `CLINIC DATA FOR USER'S ZIP CODE:\n${clinicContext}\n\nWhen presenting clinics, mention the most relevant ones based on what the user needs. Highlight ratings, specialties, and whether they accept appointments.` : ''}
+
+Keep responses concise and friendly. Use light formatting. Never make up clinics or phone numbers not in the data.`;
+
+  const messages = [...conversation, { role: 'user', content: userMsg }];
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages
+    })
+  });
+
+  const data = await resp.json();
+  return data.content?.[0]?.text || "I'm sorry, I couldn't process that. Please try again.";
+}
+
+// ── ZIP detection ──────────────────────────────────────────
+function extractZip(text) {
+  const m = text.match(/\b(\d{5})\b/);
+  return m ? m[1] : null;
+}
+
+// ── Main send handler ──────────────────────────────────────
+async function sendMessage() {
+  const raw = inputEl.value.trim();
+  if (!raw || isLoading) return;
+
+  inputEl.value = '';
+  isLoading = true;
+  sendBtn.disabled = true;
+
+  addMessage('user', raw);
+
+  // Detect ZIP
+  const detectedZip = extractZip(raw);
+  if (detectedZip) currentZip = detectedZip;
+
+  // Build clinic context for AI
+  let clinicContext = null;
+  if (currentZip) {
+    const clinics = getClinicsForZip(currentZip);
+    if (clinics) {
+      const sample = clinics.slice(0, 20).map(c => 
+        `• ${c.n} | ${c.s.split(',').slice(0,2).join(',')} | Phone: ${c.p} | Addr: ${c.a} | Rating: ${c.r || 'N/A'} (${c.rv} reviews) | Book: ${c.b || 'N/A'}`
+      ).join('\n');
+      clinicContext = `ZIP: ${currentZip} — ${clinics.length} clinics found.\n${sample}`;
+    } else {
+      clinicContext = `ZIP: ${currentZip} — No clinics found in this ZIP code.`;
+    }
+  }
+
+  showTyping();
+
+  try {
+    const aiReply = await callClaude(raw, clinicContext);
+
+    // Update conversation history
+    conversation.push({ role: 'user', content: raw });
+    conversation.push({ role: 'assistant', content: aiReply });
+
+    hideTyping();
+
+    // Render AI text response
+    const bubble = addMessage('bot', escHtml(aiReply).replace(/\n/g, '<br>'), true);
+
+    // If zip detected, also render top clinic cards
+    if (detectedZip && getClinicsForZip(detectedZip)) {
+      const clinics = getClinicsForZip(detectedZip);
+      const topClinics = clinics
+        .filter(c => c.r && c.r >= 4)
+        .sort((a,b) => (b.r - a.r) || (b.rv - a.rv))
+        .slice(0, 4);
+
+      if (topClinics.length > 0) {
+        const cardsDiv = document.createElement('div');
+        cardsDiv.className = 'clinic-cards';
+        cardsDiv.innerHTML = `<div style="font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:4px">Top rated clinics near ${detectedZip}:</div>` + topClinics.map(renderClinicCard).join('');
+        bubble.appendChild(cardsDiv);
+
+        // Quick follow-up chips
+        const chips = document.createElement('div');
+        chips.className = 'quick-chips';
+        chips.innerHTML = [
+          'Show more clinics',
+          'Find urgent care',
+          'Find pain management',
+          'What accepts walk-ins?'
+        ].map(t => `<button class="chip" onclick="quickSend('${t}')">${t}</button>`).join('');
+        bubble.appendChild(chips);
+      }
+      scrollBottom();
+    }
+
+  } catch (err) {
+    hideTyping();
+    addMessage('bot', 'I had trouble connecting. Please check your internet and try again.', true);
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+
+function quickSend(text) {
+  inputEl.value = text;
+  sendMessage();
+}
+
+// ── Enter key ──────────────────────────────────────────────
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+// ── Welcome message ────────────────────────────────────────
+function initWelcome() {
+  const bubble = addMessage('bot', '', true);
+  bubble.innerHTML = `
+    <div style="font-size:18px;font-family:'DM Serif Display',serif;margin-bottom:8px;color:var(--text)">Hello! I'm MedFind 👋</div>
+    <p style="margin-bottom:10px">I can help you find <strong>doctors, clinics, and medical care</strong> near you across New York — from pain management and urgent care to specialists.</p>
+    <p style="margin-bottom:12px;color:var(--text-2)">To get started, just share your <strong>ZIP code</strong> or describe what kind of care you're looking for:</p>
+    <div class="quick-chips">
+      <button class="chip" onclick="quickSend('10001')">📍 ZIP 10001</button>
+      <button class="chip" onclick="quickSend('11368')">📍 ZIP 11368</button>
+      <button class="chip" onclick="quickSend('11201')">📍 ZIP 11201</button>
+      <button class="chip" onclick="quickSend('I need a pain management doctor near 10036')">Pain management</button>
+      <button class="chip" onclick="quickSend('Find urgent care near 10001')">Urgent care</button>
+      <button class="chip" onclick="quickSend('I need a cardiologist near 11374')">Cardiologist</button>
+    </div>
+  `;
+}
+
+initWelcome();
+</script>
+</body>
+</html>
